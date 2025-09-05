@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamil Vocabulary Quiz</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .question-card {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            border-left: 5px solid #007bff;
+            transition: transform 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .tamil-text {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .option-btn {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 5px 0;
+        }
+        
+        .option-btn:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+        
+        .correct {
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+            color: white !important;
+        }
+        
+        .incorrect {
+            background-color: #dc3545 !important;
+            border-color: #dc3545 !important;
+            color: white !important;
+        }
+        
+        .score-card {
+            background: linear-gradient(145deg, #28a745, #20c997);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 10px;
+        }
+        
+        .header-title {
+            background: linear-gradient(45deg, #007bff, #6610f2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.6s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="quiz-container p-4">
+            <div class="text-center mb-4">
+                <h1 class="header-title display-4">தமிழ் சொல் பொருள் Quiz</h1>
+                <p class="lead text-muted">Tamil Vocabulary Practice</p>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Progress</span>
+                    <span id="questionCounter" class="text-muted">1 / 42</span>
+                </div>
+                <div class="progress">
+                    <div id="progressBar" class="progress-bar bg-success" role="progressbar" style="width: 2.38%"></div>
+                </div>
+            </div>
+            
+            <!-- Score Display -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="score-card p-3 text-center">
+                        <h5 class="mb-1">Score</h5>
+                        <h3 id="scoreDisplay">0 / 0</h3>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="score-card p-3 text-center" style="background: linear-gradient(145deg, #6610f2, #007bff);">
+                        <h5 class="mb-1">Accuracy</h5>
+                        <h3 id="accuracyDisplay">0%</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question Card -->
+            <div class="question-card p-4 mb-4">
+                <div class="text-center mb-4">
+                    <h3 class="text-primary mb-2">What is the meaning of:</h3>
+                    <div class="tamil-text" id="questionText">ஆ</div>
+                </div>
+                
+                <!-- Answer Options -->
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <button class="btn btn-outline-primary option-btn w-100 p-3" onclick="selectOption(0)">
+                            <span id="option0">பசு</span>
+                        </button>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <button class="btn btn-outline-primary option-btn w-100 p-3" onclick="selectOption(1)">
+                            <span id="option1">கொடு</span>
+                        </button>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <button class="btn btn-outline-primary option-btn w-100 p-3" onclick="selectOption(2)">
+                            <span id="option2">இறைச்சி</span>
+                        </button>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <button class="btn btn-outline-primary option-btn w-100 p-3" onclick="selectOption(3)">
+                            <span id="option3">அம்பு</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Next Button -->
+            <div class="text-center">
+                <button id="nextBtn" class="btn btn-success btn-lg px-5" onclick="nextQuestion()" style="display: none;">
+                    Next Question <i class="fas fa-arrow-right"></i>
+                </button>
+                <button id="restartBtn" class="btn btn-primary btn-lg px-5" onclick="restartQuiz()" style="display: none;">
+                    Restart Quiz <i class="fas fa-redo"></i>
+                </button>
+            </div>
+            
+            <!-- Result Modal -->
+            <div class="modal fade" id="resultModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title">Quiz Completed!</h5>
+                        </div>
+                        <div class="modal-body text-center">
+                            <div class="mb-3">
+                                <h2 id="finalScore">0 / 42</h2>
+                                <h4 id="finalAccuracy">0%</h4>
+                            </div>
+                            <p id="performanceMessage">Great job!</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" onclick="restartQuiz()">Try Again</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Quiz data based on your Tamil vocabulary
+        const quizData = [
+            { tamil: "ஆ", meaning: "பசு" },
+            { tamil: "ஈ", meaning: "கொடு" },
+            { tamil: "ஊ", meaning: "இறைச்சி" },
+            { tamil: "ஏ", meaning: "அம்பு" },
+            { tamil: "ஐ", meaning: "தலைவன்" },
+            { tamil: "ஓ", meaning: "மதகுநீர் தாங்கும் புலவை" },
+            { tamil: "கா", meaning: "சோலை" },
+            { tamil: "கூ", meaning: "பூமி" },
+            { tamil: "கை", meaning: "ஒழுக்கம்" },
+            { tamil: "கோ", meaning: "அரசன்" },
+            { tamil: "சா", meaning: "இறந்துபோ" },
+            { tamil: "சீ", meaning: "இகழ்ச்சி" },
+            { tamil: "சே", meaning: "உயர்வு" },
+            { tamil: "சோ", meaning: "மதில்" },
+            { tamil: "தா", meaning: "கொடு" },
+            { tamil: "தீ", meaning: "நெருப்பு" },
+            { tamil: "தூ", meaning: "தூய்மை" },
+            { tamil: "தே", meaning: "கடவுள்" },
+            { tamil: "தை", meaning: "தைத்தல்" },
+            { tamil: "நா", meaning: "நாவு" },
+            { tamil: "நீ", meaning: "முன்னிலை ஒருமை" },
+            { tamil: "நே", meaning: "அன்பு" },
+            { tamil: "நை", meaning: "இழிவு" },
+            { tamil: "நோ", meaning: "வறுமை" },
+            { tamil: "பா", meaning: "பாடல்" },
+            { tamil: "பூ", meaning: "மலர்" },
+            { tamil: "பே", meaning: "மேகம்" },
+            { tamil: "பை", meaning: "இளமை" },
+            { tamil: "போ", meaning: "செல்" },
+            { tamil: "மா", meaning: "மாமரம்" },
+            { tamil: "மீ", meaning: "வான்" },
+            { tamil: "மூ", meaning: "மூப்பு" },
+            { tamil: "மே", meaning: "அன்பு" },
+            { tamil: "மை", meaning: "அஞ்சனம்" },
+            { tamil: "மோ", meaning: "மோத்தல்" },
+            { tamil: "யா", meaning: "அகலம்" },
+            { tamil: "வா", meaning : "அழைத்தல்"},
+            { tamil: "வீ", meaning: "மலர்" },
+            { tamil: "வை", meaning: "புல்" },
+            { tamil: "வௌ", meaning: "கவர்" },
+            { tamil: "நொ", meaning: "நோய்" },
+            { tamil: "து", meaning: "உண்" }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = -1;
+        let answered = false;
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        function generateOptions(correctAnswer, allOptions) {
+            const options = [correctAnswer];
+            while (options.length < 4) {
+                const randomOption = allOptions[Math.floor(Math.random() * allOptions.length)];
+                if (!options.includes(randomOption)) {
+                    options.push(randomOption);
+                }
+            }
+            return shuffleArray(options);
+        }
+        
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showResults();
+                return;
+            }
+            
+            const question = quizData[currentQuestion];
+            const allMeanings = quizData.map(item => item.meaning);
+            const options = generateOptions(question.meaning, allMeanings);
+            
+            document.getElementById('questionText').textContent = question.tamil;
+            
+            // Safely update question number
+            const questionNumberElement = document.getElementById('questionNumber');
+            if (questionNumberElement) {
+                questionNumberElement.textContent = `Q${currentQuestion + 1}`;
+            }
+            
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`option${i}`).textContent = options[i];
+                const btn = document.querySelector(`button[onclick="selectOption(${i})"]`);
+                btn.className = 'btn btn-outline-primary option-btn w-100 p-3';
+                btn.disabled = false;
+            }
+            
+            document.getElementById('questionCounter').textContent = `${currentQuestion + 1} / ${quizData.length}`;
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            document.getElementById('nextBtn').style.display = 'none';
+            answered = false;
+            selectedAnswer = -1;
+        }
+        
+        function selectOption(optionIndex) {
+            if (answered) return;
+            
+            const question = quizData[currentQuestion];
+            const selectedText = document.getElementById(`option${optionIndex}`).textContent;
+            const isCorrect = selectedText === question.meaning;
+            
+            answered = true;
+            selectedAnswer = optionIndex;
+            
+            // Highlight all buttons
+            for (let i = 0; i < 4; i++) {
+                const btn = document.querySelector(`button[onclick="selectOption(${i})"]`);
+                const btnText = document.getElementById(`option${i}`).textContent;
+                
+                if (btnText === question.meaning) {
+                    btn.className = 'btn correct option-btn w-100 p-3';
+                } else if (i === optionIndex && !isCorrect) {
+                    btn.className = 'btn incorrect option-btn w-100 p-3';
+                } else {
+                    btn.disabled = true;
+                    btn.className = 'btn btn-secondary option-btn w-100 p-3';
+                }
+            }
+            
+            if (isCorrect) {
+                score++;
+                document.querySelector(`button[onclick="selectOption(${optionIndex})"]`).classList.add('pulse');
+            }
+            
+            updateScore();
+            
+            setTimeout(() => {
+                if (currentQuestion === quizData.length - 1) {
+                    document.getElementById('restartBtn').style.display = 'inline-block';
+                    showResults();
+                } else {
+                    document.getElementById('nextBtn').style.display = 'inline-block';
+                }
+            }, 1000);
+        }
+        
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+        
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `${score} / ${currentQuestion + 1}`;
+            const accuracy = currentQuestion >= 0 ? Math.round((score / (currentQuestion + 1)) * 100) : 0;
+            document.getElementById('accuracyDisplay').textContent = `${accuracy}%`;
+        }
+        
+        function showResults() {
+            const finalAccuracy = Math.round((score / quizData.length) * 100);
+            document.getElementById('finalScore').textContent = `${score} / ${quizData.length}`;
+            document.getElementById('finalAccuracy').textContent = `${finalAccuracy}%`;
+            
+            let message = '';
+            if (finalAccuracy >= 90) {
+                message = 'Outstanding! You have excellent Tamil vocabulary knowledge! 🌟';
+            } else if (finalAccuracy >= 70) {
+                message = 'Great job! Your Tamil vocabulary skills are very good! 👍';
+            } else if (finalAccuracy >= 50) {
+                message = 'Good effort! Keep practicing to improve your Tamil vocabulary! 📚';
+            } else {
+                message = 'Keep learning! Regular practice will help you master Tamil vocabulary! 💪';
+            }
+            
+            document.getElementById('performanceMessage').textContent = message;
+            
+            setTimeout(() => {
+                new bootstrap.Modal(document.getElementById('resultModal')).show();
+            }, 500);
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            selectedAnswer = -1;
+            
+            // Hide modal if open
+            const modal = bootstrap.Modal.getInstance(document.getElementById('resultModal'));
+            if (modal) modal.hide();
+            
+            document.getElementById('restartBtn').style.display = 'none';
+            shuffleArray(quizData);
+            loadQuestion();
+            updateScore();
+        }
+        
+        // Initialize quiz
+        shuffleArray(quizData);
+        loadQuestion();
+        updateScore();
+    </script>
+</body>
+</html>
